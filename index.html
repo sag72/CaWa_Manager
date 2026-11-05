@@ -69,6 +69,9 @@
     border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow);
   }
   .files li + li { border-top: 1px solid var(--border); }
+  .files li { display: flex; align-items: center; }
+  .files li > a:first-child { flex: 1; min-width: 0; }
+  .files .dl { flex: none; margin-right: 12px; padding: 4px 10px !important; font-size: 12px; font-weight: 600; border: 1px solid var(--border); border-radius: 6px; }
   .files a {
     display: flex; align-items: center; gap: 12px; padding: 12px 16px; color: var(--text); text-decoration: none;
   }
@@ -112,9 +115,12 @@
   // ------------------------------------------------------------------
   // CONFIGURAÇÃO
   // Ferramentas: "grupo" decide a secção. As pastas OPLS/ e MATERIAL_APOIO/
-  // são lidas do GitHub sempre que a página abre: basta carregar lá o
-  // ficheiro. Um ficheiro fica ligado à ferramenta cujas "chaves" aparecem
-  // no nome (sem distinguir maiúsculas nem acentos).
+  // são lidas do manifest.json (servidor interno) ou, se não existir, do
+  // GitHub sempre que a página abre: basta carregar lá o ficheiro. Um
+  // ficheiro fica ligado à ferramenta cujas "chaves" aparecem no nome (sem
+  // distinguir maiúsculas nem acentos).
+  // Os links "../<repo>/" servem tanto o GitHub Pages como o servidor
+  // interno, desde que cada repositório fique numa pasta irmã com o mesmo nome.
   // ------------------------------------------------------------------
   const GRUPOS = [
     { id: "operacionais", titulo: "Gestão do Dia a Dia", sub: "Ferramentas usadas no dia a dia para a manutenção dos processos do CAWA." },
@@ -129,7 +135,7 @@
       icone: "🏪",
       descricao: "Ferramenta que permite a criação de novas lojas nos processos relacionados com o dia a dia da loja, nomeadamente artigos, preços, promoções e vendas, entre outros.",
       quando: "Abriu uma loja nova e é preciso incluí-la nos processos.",
-      url: "https://sag72.github.io/CaWa_NovaLoja/",
+      url: "../CaWa_NovaLoja/",
       chaves: ["abertura"]
     },
     {
@@ -139,7 +145,7 @@
       icone: "🔒",
       descricao: "Ferramenta que permite retirar as lojas encerradas dos processos do dia a dia da loja, nomeadamente artigos, preços, promoções e vendas, entre outros.",
       quando: "Uma loja fechou e tem de deixar de constar nos processos.",
-      url: "https://sag72.github.io/CaWa_ApagarLoja/",
+      url: "../CaWa_ApagarLoja/",
       chaves: ["fecho"]
     },
     {
@@ -149,8 +155,18 @@
       icone: "🏷️",
       descricao: "Ferramenta que permite incluir ou retirar lojas dos processos de etiquetas eletrónicas, nomeadamente VUSION (ELEC/STOCK) e GAMFT CQ/PML.",
       quando: "Uma loja passa a ter (ou deixa de ter) etiquetas eletrónicas.",
-      url: "https://sag72.github.io/CaWa_EtiquetasElectronicas/",
+      url: "../CaWa_EtiquetasElectronicas/",
       chaves: ["etiqueta"]
+    },
+    {
+      grupo: "operacionais",
+      nome: "NCR Picklist",
+      tag: "CAWA · MFT · NCR",
+      icone: "📋",
+      descricao: "Ferramenta que permite incluir ou retirar lojas dos processos de envio das picklists para o NCR das lojas, nomeadamente CONFIG, IMAGES e REPORT.",
+      quando: "Uma loja passa a receber (ou deixa de receber) as picklists no NCR.",
+      url: "../CaWa_NCR/",
+      chaves: ["ncr", "picklist"]
     },
     {
       grupo: "projectos",
@@ -159,7 +175,7 @@
       icone: "⚙️",
       descricao: "Ferramenta que cria, a partir de um documento fornecido no projeto, os processos de etiquetas eletrónicas CQ/PML, e que permite acrescentar lojas e indicar a insígnia em processos já existentes.",
       quando: "É preciso criar ou atualizar em bloco os processos ELECTAG CQ/PML.",
-      url: "https://sag72.github.io/CaWa_Electag_CQ_PML/",
+      url: "../CaWa_Electag_CQ_PML/",
       chaves: ["gerador_cawa", "gerador cawa", "cq_pml", "cqpml"]
     },
     {
@@ -169,7 +185,7 @@
       icone: "⚖️",
       descricao: "Ferramenta que acrescenta, a partir de um documento fornecido no projeto, novas lojas aos processos de pesos (SCOT EANS), por insígnia (CNT, CBD e MDL).",
       quando: "É preciso incluir lojas novas nos processos de pesos.",
-      url: "https://sag72.github.io/CaWa_Pesos/",
+      url: "../CaWa_Pesos/",
       chaves: ["pesos"]
     },
     {
@@ -179,7 +195,7 @@
       icone: "🔁",
       descricao: "Ferramenta que gera os processos MFT a partir de um documento fornecido no projeto, mantendo os horários, as dependências e os jobs associados ao processo EAI de origem.",
       quando: "É preciso migrar em bloco processos do EAI para o MFT.",
-      url: "https://sag72.github.io/CaWa_GeradorMFT/",
+      url: "../CaWa_GeradorMFT/",
       chaves: ["gerador_mft", "gerador mft", "geradormft", "eai"]
     },
     {
@@ -189,7 +205,7 @@
       icone: "🛒",
       descricao: "Ferramenta que permite adicionar ou retirar lojas nos processos de vendas (SALES) e colocar lojas em \"Only on request\" a partir de um ficheiro CSV.",
       quando: "É preciso alterar as lojas dos processos de vendas ou suspendê-las (\"Only on request\").",
-      url: "https://sag72.github.io/CaWa_LojasSales/",
+      url: "../CaWa_LojasSales/",
       chaves: ["sales"]
     }
   ];
@@ -206,6 +222,8 @@
     "OPLS/OPL – Fecho de Lojas no dSeries.pdf",
     "OPLS/OPL - Gerador_CAWA.pdf",
     "OPLS/OPL – Lojas nos XML Pesos do CAWA.pdf",
+    "OPLS/OPL – Lojas nos XML NCR Picklist do CAWA.html",
+    "OPLS/OPL – Lojas nos XML NCR Picklist do CAWA.pdf",
     "MATERIAL_APOIO/CAWA_MFT_BDPESOS.xlsx",
     "MATERIAL_APOIO/LojasUnifo_CQ_PML.xlsx"
   ];
@@ -234,6 +252,11 @@
     .filter(f => f.startsWith(pasta + "/"))
     .map(f => ({ ficheiro: f, app: (appDoFicheiro(f) || {}).nome || "" }));
   const ficheiroDaApp = (pasta, app) => (daPasta(pasta).find(f => f.app === app.nome) || {}).ficheiro;
+  // Um manual pode existir em web (.html) e em PDF: cada formato tem o seu botão.
+  const manuaisDaApp = app => {
+    const fs = daPasta("OPLS").filter(f => f.app === app.nome).map(f => f.ficheiro);
+    return { web: fs.find(f => /\.html?$/i.test(f)), pdf: fs.find(f => !/\.html?$/i.test(f)) };
+  };
 
   function secao(id, titulo, sub) {
     const s = el("section", { id });
@@ -255,9 +278,10 @@
 
     const actions = el("div", { class: "actions" });
     actions.append(el("a", { class: "btn btn-primary", href: a.url, target: "_blank", rel: "noopener" }, "Abrir ferramenta"));
-    const opl = ficheiroDaApp("OPLS", a);
+    const manual = manuaisDaApp(a);
     const material = ficheiroDaApp("MATERIAL_APOIO", a);
-    if (opl) actions.append(el("a", { class: "btn btn-secondary", href: encodeURI(opl), target: "_blank", rel: "noopener" }, "Manual"));
+    if (manual.web) actions.append(el("a", { class: "btn btn-secondary", href: encodeURI(manual.web), target: "_blank", rel: "noopener" }, "Manual web"));
+    if (manual.pdf) actions.append(el("a", { class: "btn btn-secondary", href: encodeURI(manual.pdf), target: "_blank", rel: "noopener" }, "Manual PDF"));
     if (material) actions.append(el("a", { class: "btn btn-secondary", href: encodeURI(material), download: "" }, "Material"));
 
     card.append(head, el("p", {}, a.descricao), quando, actions);
@@ -275,6 +299,8 @@
         el("span", { class: "file-app" }, f.app)
       );
       li.append(link);
+      // PDF: o link abre para ver; "Descarregar" grava o ficheiro
+      if (extensao(f.ficheiro) === "PDF") li.append(el("a", { class: "dl", href: encodeURI(f.ficheiro), download: nomeFicheiro(f.ficheiro), title: "Descarregar " + nomeFicheiro(f.ficheiro) }, "Descarregar"));
       ul.append(li);
     });
     return ul;
@@ -314,12 +340,17 @@
   search.addEventListener("input", e => render(e.target.value));
   render("");
 
-  fetch(REPO_API, { cache: "no-store" })
-    .then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(dados => {
-      FICHEIROS = dados.tree
-        .filter(f => f.type === "blob" && /^(OPLS|MATERIAL_APOIO)\//.test(f.path))
-        .map(f => f.path)
+  // No servidor interno o manifest.json é gerado pelo atualizar.sh a cada sincronização.
+  const lerJson = url => fetch(url, { cache: "no-store" }).then(r => r.ok ? r.json() : Promise.reject(r.status));
+
+  lerJson("manifest.json")
+    .catch(() => lerJson(REPO_API).then(dados => dados.tree
+      .filter(f => f.type === "blob")
+      .map(f => f.path)))
+    .then(caminhos => {
+      FICHEIROS = caminhos
+        // só ficheiros diretamente na pasta: as subpastas (ex.: OPLS/img_ncr/) são imagens dos manuais web
+        .filter(f => /^(OPLS|MATERIAL_APOIO)\/[^/]+$/.test(f))
         .sort((a, b) => a.localeCompare(b, "pt"));
       render(search.value);
     })

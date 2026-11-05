@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual NCR Picklist</title>
+<style>
+  /* Mesma linguagem visual do Cawa Manager: cartões brancos, acento azul, Segoe UI */
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1c2430; --muted: #5b6676;
+    --border: #e2e6ec; --accent: #2b6cb0; --accent-soft: #e8f0fa; --shadow: 0 1px 3px rgba(16,24,40,.06);
+    --del: #a3402a; --del-soft: #f8ebe7; --warn: #9a5800; --warn-soft: #fbf1e2; --code: #eef1f5;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #12161c; --card: #1b2129; --text: #e6e9ee; --muted: #9aa4b2;
+      --border: #2a323d; --accent: #6aa5e6; --accent-soft: #1f2d3e; --shadow: none;
+      --del: #e2836b; --del-soft: #3a241e; --warn: #e2a54b; --warn-soft: #3a2e1a; --code: #242b35; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #12161c; --card: #1b2129; --text: #e6e9ee; --muted: #9aa4b2;
+    --border: #2a323d; --accent: #6aa5e6; --accent-soft: #1f2d3e; --shadow: none;
+    --del: #e2836b; --del-soft: #3a241e; --warn: #e2a54b; --warn-soft: #3a2e1a; --code: #242b35; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 40px 16px 56px; display: grid; gap: 28px; }
+  a { color: var(--accent); }
+  .back { font-size: 13px; text-decoration: none; }
+  header { display: grid; gap: 8px; }
+  .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+  h1 { margin: 0; font-size: 28px; font-weight: 600; text-wrap: balance; }
+  header p { margin: 0; color: var(--muted); max-width: 68ch; }
+  nav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+  nav a { font-size: 13px; padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); text-decoration: none; background: var(--card); }
+  nav a:hover { background: var(--accent-soft); }
+  section { display: grid; gap: 12px; scroll-margin-top: 16px; }
+  h2 { margin: 0; font-size: 20px; font-weight: 600; text-wrap: balance; }
+  h3 { margin: 0; font-size: 16px; font-weight: 600; }
+  p { margin: 0; max-width: 72ch; }
+  .muted { color: var(--muted); }
+  code { font-family: Consolas, "Cascadia Mono", monospace; font-size: .86em; background: var(--code); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; box-shadow: var(--shadow); padding: 20px; display: grid; gap: 12px; min-width: 0; }
+  .btn { justify-self: start; display: inline-block; padding: 9px 16px; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 14px; background: var(--accent); color: #fff; }
+  .btn:hover { filter: brightness(1.08); }
+  .btn-2 { background: var(--card); color: var(--text); border: 1px solid var(--border); }
+  .btn-2:hover { background: var(--accent-soft); filter: none; }
+
+  /* fluxo de 5 etapas */
+  .flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; counter-reset: f; }
+  .flow li { position: relative; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px 12px 12px; display: grid; gap: 4px; align-content: start; counter-increment: f; min-width: 0; }
+  .flow li::before { content: counter(f); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--accent-soft); color: var(--accent); }
+  .flow li:not(:last-child)::after { content: ""; position: absolute; right: -9px; top: 24px; width: 8px; height: 8px; border-top: 2px solid var(--muted); border-right: 2px solid var(--muted); transform: rotate(45deg); }
+  .flow b { font-size: 14px; }
+  .flow span { font-size: 13px; color: var(--muted); }
+  .flow .where { font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+  @media (max-width: 720px) {
+    .flow { grid-template-columns: minmax(0, 1fr); }
+    .flow li { grid-template-columns: 24px minmax(0, 1fr); column-gap: 10px; }
+    .flow li > * { grid-column: 2; }
+    .flow li::before { grid-row: 1 / span 3; grid-column: 1; }
+    .flow li:not(:last-child)::after { right: auto; left: 21px; top: auto; bottom: -9px; transform: rotate(135deg); }
+  }
+
+  ol.steps { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+  ol.steps li { padding-left: 4px; }
+  .stepcard { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 14px; align-items: start; }
+  .stepno { font-size: 12px; font-weight: 700; letter-spacing: .06em; color: var(--accent); background: var(--accent-soft); border-radius: 6px; padding: 4px 8px; white-space: nowrap; }
+  .stepbody { display: grid; gap: 10px; min-width: 0; }
+
+  .tablewrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; background: var(--card); box-shadow: var(--shadow); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); font-weight: 600; background: var(--bg); }
+  tr:last-child td { border-bottom: 0; }
+  td:first-child { font-weight: 600; }
+
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; }
+  .legend span { display: inline-flex; gap: 8px; align-items: center; }
+  .sym { font-family: Consolas, monospace; font-weight: 700; width: 22px; height: 22px; display: inline-grid; place-items: center; border-radius: 4px; background: var(--code); }
+  .sym.add { color: var(--accent); } .sym.rem { color: var(--del); } .sym.warn { color: var(--warn); }
+
+  .note { border-left: 3px solid var(--warn); background: var(--warn-soft); border-radius: 0 8px 8px 0; padding: 12px 14px; display: grid; gap: 4px; }
+  .note.del { border-color: var(--del); background: var(--del-soft); }
+  .note b { font-weight: 600; }
+  figure { margin: 0; display: grid; gap: 6px; }
+  figure img { display: block; width: 100%; max-width: 640px; height: auto; border: 1px solid var(--border); border-radius: 8px; background: #fff; }
+  figcaption { font-size: 13px; color: var(--muted); max-width: 640px; }
+  details { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  details + details { margin-top: -4px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { margin-top: 8px; color: var(--muted); }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+  footer { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../">← Voltar ao Cawa Manager</a>
+
+  <header>
+    <span class="eyebrow">Manual · Gestão do Dia a Dia</span>
+    <h1>NCR Picklist</h1>
+    <p>Como incluir ou retirar lojas dos processos que enviam as picklists para o NCR das lojas, sem editar XML à mão. A ferramenta trata as três aplicações da insígnia de uma só vez e devolve os XML prontos a importar no CaWa.</p>
+    <nav aria-label="Secções">
+      <a href="#resumo">Resumo</a>
+      <a href="#antes">Antes de começar</a>
+      <a href="#passos">Passo a passo</a>
+      <a href="#importar">Importar no CaWa</a>
+      <a href="#regras">Regras</a>
+      <a href="#faq">Perguntas frequentes</a>
+    </nav>
+  </header>
+
+  <section id="resumo" aria-labelledby="h-resumo">
+    <h2 id="h-resumo">Resumo em 5 etapas</h2>
+    <ol class="flow">
+      <li><span class="where">CaWa</span><b>Exportar</b><span>As 3 aplicações da insígnia em XML</span></li>
+      <li><span class="where">Ferramenta</span><b>Carregar</b><span>Arrastar os XML para a página</span></li>
+      <li><span class="where">Ferramenta</span><b>Indicar lojas</b><span>Acrescentar ou retirar, por insígnia</span></li>
+      <li><span class="where">Ferramenta</span><b>Gerar ZIP</b><span>Rever o relatório e descarregar</span></li>
+      <li><span class="where">CaWa</span><b>Importar</b><span>Os XML do ZIP e confirmar</span></li>
+    </ol>
+    <div style="display:flex; flex-wrap:wrap; gap:8px">
+      <a class="btn" href="../../CaWa_NCR/" target="_blank" rel="noopener">Abrir a ferramenta NCR Picklist</a>
+      <a class="btn btn-2" href="OPL%20%E2%80%93%20Lojas%20nos%20XML%20NCR%20Picklist%20do%20CAWA.pdf" target="_blank" rel="noopener">Ver em PDF</a>
+      <a class="btn btn-2" href="OPL%20%E2%80%93%20Lojas%20nos%20XML%20NCR%20Picklist%20do%20CAWA.pdf" download>Descarregar PDF</a>
+    </div>
+  </section>
+
+  <section id="aplicacoes" aria-labelledby="h-apps">
+    <h2 id="h-apps">O que muda em cada aplicação</h2>
+    <p class="muted">Cada insígnia (CBD, CNT, MDL, MEUSUPER) tem três aplicações. Cada loja é um job em cada uma, disparado pelo link <code>&lt;aplicação&gt;@Inicial</code>. Exemplo para a loja 7945 da CBD:</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Aplicação</th><th>Ficheiro XML</th><th>Job da loja</th></tr></thead>
+        <tbody>
+          <tr><td>CONFIG</td><td><code>MFT_FTPPUBLICO_NCR_PICKLIST_CONFIG_CBD.xml</code></td><td><code>CONFIG_XML_PICKLIST_07945</code></td></tr>
+          <tr><td>IMAGES</td><td><code>MFT_FTPPUBLICO_NCR_PICKLIST_IMAGES_CBD.xml</code></td><td><code>IMAGES_PICKLIST_07945</code></td></tr>
+          <tr><td>REPORT</td><td><code>MFT_FTPPUBLICO_NCR_PICKLIST_REPORT_CBD.xml</code></td><td><code>DATA_XML_PICKLIST_07945</code></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">No nome do job o n.º da loja leva 5 dígitos (<code>07945</code>); nos argumentos vai sem zeros (<code>store:7945</code>). A ferramenta trata dos dois.</p>
+  </section>
+
+  <section id="antes" aria-labelledby="h-antes">
+    <h2 id="h-antes">Antes de começar</h2>
+    <div class="card">
+      <ol class="steps">
+        <li>No CaWa, exporta as aplicações da insígnia do pedido. Para acrescentar uma loja são precisas as três: <code>…_CONFIG_&lt;insígnia&gt;</code>, <code>…_IMAGES_&lt;insígnia&gt;</code> e <code>…_REPORT_&lt;insígnia&gt;</code>.</li>
+        <li>Não mudes o nome dos ficheiros. É pelo nome que a ferramenta reconhece a aplicação e a insígnia.</li>
+        <li>Tem à mão o pedido com o(s) n.º(s) de loja e a insígnia.</li>
+      </ol>
+      <div class="note"><b>Exporta sempre na hora.</b><span>Se alguém mexer na aplicação no CaWa depois da tua exportação, a importação desfaz essa alteração.</span></div>
+    </div>
+  </section>
+
+  <section id="passos" aria-labelledby="h-passos">
+    <h2 id="h-passos">Passo a passo na ferramenta</h2>
+    <p class="muted">A página tem três passos. Os ficheiros são processados no teu navegador e nunca saem do teu computador.</p>
+
+    <div class="card stepcard">
+      <span class="stepno">PASSO 1</span>
+      <div class="stepbody">
+        <h3>Carregar os XML exportados do CaWa</h3>
+        <ol class="steps">
+          <li>Arrasta os <code>.xml</code> para a zona tracejada, ou clica em <b>Escolher ficheiros…</b>. Podes carregar várias insígnias de uma vez.</li>
+          <li>Os ficheiros aparecem agrupados por insígnia.</li>
+          <li>Se houver lojas que não estão nas três aplicações da insígnia, aparece um aviso (ex.: <i>CBD loja 7804: não está em CONFIG</i>). Para corrigir, acrescenta essa loja: só é criada onde falta.</li>
+        </ol>
+        <figure>
+          <img src="img_ncr/passo1_carregar.png" width="765" height="522" loading="lazy" alt="Passo 1 com os XML da CBD e da CNT carregados, agrupados por insígnia, e o aviso de que a loja 7804 da CBD não está em CONFIG.">
+          <figcaption>XML da CBD e da CNT carregados. Por baixo, o aviso de uma loja que só está em duas das três aplicações.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="card stepcard">
+      <span class="stepno">PASSO 2</span>
+      <div class="stepbody">
+        <h3>Indicar a(s) loja(s) e as aplicações</h3>
+        <ol class="steps">
+          <li>Escolhe a ação: <b>Acrescentar loja(s)</b> ou <b>Retirar loja(s)</b>.</li>
+          <li>Escreve o(s) n.º(s) de loja. Várias lojas separam-se por vírgula ou espaço: <code>7945, 8792 1234</code>.</li>
+          <li>Escolhe a insígnia. As três aplicações vêm marcadas; as que não carregaste aparecem com <i>(XML em falta)</i>.</li>
+          <li>Confere os nomes dos jobs que aparecem por baixo (ex.: <code>CONFIG_XML_PICKLIST_07945 · IMAGES_PICKLIST_07945 · DATA_XML_PICKLIST_07945</code>).</li>
+          <li>Clica em <b>Adicionar à lista</b> (ou Enter). Repete para outras lojas ou insígnias; podes misturar acrescentar e retirar na mesma lista.</li>
+        </ol>
+        <figure>
+          <img src="img_ncr/passo2_lojas.png" width="765" height="531" loading="lazy" alt="Passo 2 com a ação Acrescentar, as lojas 7945 e 8792, a insígnia CBD, as três aplicações marcadas e os jobs a criar para a loja 7945.">
+          <figcaption>Acrescentar as lojas 7945 e 8792 na CBD. A linha “Jobs a criar” mostra os nomes que vão aparecer no CaWa.</figcaption>
+        </figure>
+      </div>
+    </div>
+
+    <div class="card stepcard">
+      <span class="stepno">PASSO 3</span>
+      <div class="stepbody">
+        <h3>Rever e gerar o ZIP</h3>
+        <ol class="steps">
+          <li>Revê a tabela de pedidos. <b>Remover</b> tira uma linha; <b>Limpar lista</b> tira todas.</li>
+          <li>Clica em <b>Pré-visualizar</b> e lê o relatório. Nada é gerado neste passo.</li>
+        </ol>
+        <figure>
+          <img src="img_ncr/passo3_previsualizar.png" width="765" height="710" loading="lazy" alt="Passo 3 com três pedidos na lista (acrescentar 7945 e 8792 na CBD, retirar 468 na CNT) e o relatório da pré-visualização: 6 XML seriam alterados.">
+          <figcaption>Lista com dois pedidos de acrescentar (CBD) e um de retirar (CNT). O relatório mostra, por XML, o molde usado e cada job criado (+) ou apagado (-).</figcaption>
+        </figure>
+        <ol class="steps" start="3">
+          <li>Clica em <b>Gerar ZIP com os XML</b>, revê o resumo e confirma em <b>Confirmar e descarregar ZIP</b>.</li>
+          <li>Guarda <code>ncr_picklist_&lt;lojas&gt;_&lt;data_hora&gt;.zip</code> e descompacta-o: tem os XML alterados e o <code>relatorio_ncr_picklist.txt</code>.</li>
+        </ol>
+        <figure>
+          <img src="img_ncr/passo3_confirmar.png" width="765" height="446" loading="lazy" alt="Caixa de confirmação: Acrescentar 7945 (CBD), 8792 (CBD), RETIRAR 468 (CNT) em 6 XML, com os botões Confirmar e descarregar ZIP e Cancelar.">
+          <figcaption>A confirmação resume o que vai mudar. Fica a vermelho quando há lojas a retirar.</figcaption>
+        </figure>
+        <div class="legend" aria-label="Legenda do relatório">
+          <span><span class="sym add">+</span> loja acrescentada</span>
+          <span><span class="sym rem">-</span> loja retirada</span>
+          <span><span class="sym">=</span> ignorada (já estava assim)</span>
+          <span><span class="sym warn">!</span> aviso a rever</span>
+        </div>
+        <p class="muted">Depois de gerar, os XML carregados na página já ficam com as alterações. Um segundo pedido na mesma sessão soma-se ao primeiro. Se recarregares a página, carrega os XML de novo.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="importar" aria-labelledby="h-importar">
+    <h2 id="h-importar">Importar no CaWa e confirmar</h2>
+    <div class="card">
+      <ol class="steps">
+        <li>Importa no CaWa só os XML que vêm no ZIP, por cima das aplicações com o mesmo nome.</li>
+        <li>Abre a aplicação e confirma que o job da loja existe e está ligado ao <code>@Inicial</code>. Ao retirar, confirma que o job desapareceu.</li>
+        <li>Guarda o <code>relatorio_ncr_picklist.txt</code> junto do pedido, como registo do que foi feito.</li>
+      </ol>
+      <div class="note del"><b>Para desfazer</b><span>Os XML originais ficam intactos na pasta de onde os carregaste: basta importá-los de volta no CaWa.</span></div>
+    </div>
+  </section>
+
+  <section id="regras" aria-labelledby="h-regras">
+    <h2 id="h-regras">Regras que a ferramenta aplica</h2>
+    <p class="muted">Se alguma verificação falhar, não é gerado nenhum ficheiro.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr><th>Situação</th><th>O que acontece</th></tr></thead>
+        <tbody>
+          <tr><td>Acrescentar loja nova</td><td>Copia o job da loja mais recente com estrutura normal (o <i>molde</i>, indicado no relatório), troca o n.º no nome e no <code>store:</code>, põe o job no fim e liga-o ao <code>@Inicial</code>.</td></tr>
+          <tr><td>Escolha do molde</td><td>Salta jobs com agendamento próprio, <i>request</i> ou <i>hold</i> (ex.: CBD 930, que corre só a pedido).</td></tr>
+          <tr><td>Acrescentar loja que já existe</td><td>Ignorada nessa aplicação; as outras são tratadas na mesma.</td></tr>
+          <tr><td>Retirar loja</td><td>Apaga o job e a ligação dele no <code>@Inicial</code>.</td></tr>
+          <tr><td>Retirar loja que não existe</td><td>Ignorada. Se a loja estiver noutra insígnia carregada, aparece um aviso (ex.: <i>loja 13 não está em CBD mas está em CNT</i>).</td></tr>
+          <tr><td>Retirar a última loja de uma aplicação</td><td>Recusado: o <code>@Inicial</code> ficaria vazio. Trata-se diretamente no CaWa.</td></tr>
+          <tr><td>XML em falta ao acrescentar</td><td>Recusado, com a lista dos XML a exportar.</td></tr>
+          <tr><td>XML em falta ao retirar</td><td>A loja é tratada nas outras aplicações; a que falta fica em <i>Não verificados</i>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="muted">Depois de cada alteração, a ferramenta confirma ainda que o XML continua válido, que cada job novo existe uma só vez e está ligado ao <code>@Inicial</code>, e que não ficou nenhum resto de uma loja retirada.</p>
+  </section>
+
+  <section id="faq" aria-labelledby="h-faq">
+    <h2 id="h-faq">Perguntas frequentes</h2>
+    <details><summary>A insígnia não aparece na lista</summary><p>Os XML dessa insígnia não foram carregados, ou o nome do ficheiro foi alterado depois de exportado.</p></details>
+    <details><summary>Aparece “faltam N XML…”</summary><p>Exporta do CaWa os ficheiros listados, carrega-os no passo 1 e volta a gerar. Nada foi gerado.</p></details>
+    <details><summary>Aparece “loja X já existe -- ignorada”</summary><p>A loja já estava nessa aplicação. Não é preciso fazer nada.</p></details>
+    <details><summary>Posso tratar várias insígnias de uma vez?</summary><p>Sim. Carrega os XML de todas e adiciona à lista pedidos de insígnias diferentes antes de gerar o ZIP.</p></details>
+    <details><summary>Uma loja mudou de insígnia</summary><p>Na mesma lista: <b>Retirar</b> na insígnia antiga e <b>Acrescentar</b> na nova. O ZIP traz os XML das duas.</p></details>
+    <details><summary>O ZIP não descarrega</summary><p>Confirma que o navegador não bloqueou a descarga e tenta de novo. Se continuar, avisa a equipa CAWA.</p></details>
+    <details><summary>Importei e quero desfazer</summary><p>Importa de volta no CaWa os XML originais, que ficaram intactos na pasta de onde os carregaste.</p></details>
+  </section>
+
+  <footer>Dúvidas ou um caso que não está aqui? Fala com a equipa CAWA.</footer>
+</main>
+</body>
+</html>
