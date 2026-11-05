@@ -323,7 +323,8 @@
     });
 
     [
-      { id: "opls", titulo: "📁 Manuais", sub: "Manuais passo a passo de cada ferramenta.", itens: daPasta("OPLS") },
+      // os manuais web (.html) só aparecem no botão "Manual web" do cartão
+      { id: "opls", titulo: "📁 Manuais", sub: "Manuais passo a passo de cada ferramenta.", itens: daPasta("OPLS").filter(f => !/\.html?$/i.test(f.ficheiro)) },
       { id: "material", titulo: "📁 Material de apoio", sub: "Ficheiros necessários para usar algumas ferramentas.", itens: daPasta("MATERIAL_APOIO") }
     ].forEach(p => {
       const itens = p.itens.filter(f => corresponde(q, nomeFicheiro(f.ficheiro), f.app, p.titulo));
