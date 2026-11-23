@@ -103,7 +103,7 @@
     </nav>
   </header>
 
-  <input class="search" type="search" id="search" placeholder="Procurar ferramenta (ex.: abertura, fecho, etiquetas, pesos, vendas)…" aria-label="Procurar">
+  <input class="search" type="search" id="search" placeholder="Procurar ferramenta (ex.: abertura, fecho, etiquetas, winrest, pesos, vendas)…" aria-label="Procurar">
 
   <div id="content"></div>
   <p class="empty" id="empty" hidden>Nada corresponde à pesquisa.</p>
@@ -167,6 +167,16 @@
       quando: "Uma loja passa a receber (ou deixa de receber) as picklists no NCR.",
       url: "../CaWa_NCR/",
       chaves: ["ncr", "picklist"]
+    },
+    {
+      grupo: "operacionais",
+      nome: "Lojas WinRest",
+      tag: "CAWA · MFT · WinRest",
+      icone: "🍽️",
+      descricao: "Ferramenta que permite incluir ou retirar lojas WinRest dos processos do CAWA, nomeadamente SAFT, TLOG, Supplier Vouchers e Vouchers Sales.",
+      quando: "Uma loja WinRest abre (ou é reativada) ou deixa de funcionar e tem de entrar ou sair dos processos.",
+      url: "../CaWa_LojasWinrest/",
+      chaves: ["winrest"]
     },
     {
       grupo: "projectos",
